@@ -1,6 +1,23 @@
 # Deployment
 
-## First deployment
+## Deploy from GitHub (no terminal needed)
+
+1. In the Cloudflare dashboard open **Workers & Pages** and select **Create application**.
+2. Select **GitHub**, sign in if asked, and give Cloudflare access to this repository.
+3. Select the repository and use these settings:
+
+   | Setting | Value |
+   |---|---|
+   | Project name | `open-materials-atlas`, the same as `name` in `wrangler.jsonc` |
+   | Build command | `npm run build` |
+   | Deploy command | `npx wrangler deploy` |
+   | Root directory | leave as the repository root |
+
+4. Select **Save and Deploy**. Every later push to `main` deploys again.
+
+If you use the R2 setup below, change the deploy command to `npx wrangler deploy --env r2`.
+
+## Deploy from your computer
 
 Sign in, or set `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in your shell. The token needs the
 "Edit Cloudflare Workers" template; add R2 edit permission for bulk storage. Never commit it.
