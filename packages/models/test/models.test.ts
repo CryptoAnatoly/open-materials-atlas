@@ -185,7 +185,7 @@ describe("conductivity surrogate", () => {
 describe("query", () => {
   it("pages through every match once, in both directions, with gaps last", () => {
     for (const q of [{ sort: "conductivity", order: "desc" }, { sort: "name" }, { sort: "gwp", category: ["insulation"] }] as m.Query[]) {
-      const ids: string[] = [], values: unknown[] = []; let cursor: string | undefined, total = 0;
+      const ids: string[] = [], values: unknown[] = []; let cursor: string | undefined, total: number;
       do { const p = m.queryMaterials(seed, { ...q, limit: 37, cursor }); total = p.total; ids.push(...p.items.map((r) => r.id)); if (q.sort !== "name") values.push(...p.items.map((r) => m.FIELD_BY_KEY.get(q.sort!)!.get(r))); cursor = p.next_cursor ?? undefined; } while (cursor);
       expect(ids).toHaveLength(total); expect(new Set(ids).size).toBe(total);
       const gap = values.indexOf(undefined);
