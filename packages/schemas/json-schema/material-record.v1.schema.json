@@ -1,0 +1,540 @@
+{
+  "$id": "urn:open-materials-atlas:material-record:1.0.0",
+  "title": "material-record",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{2,127}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "insulation",
+        "concrete",
+        "masonry",
+        "metal",
+        "wood",
+        "gypsum_board",
+        "glazing",
+        "membrane_sealant",
+        "coating_adhesive",
+        "floor_ceiling_finish",
+        "plastic_composite",
+        "soil_aggregate",
+        "air_layer",
+        "door_window",
+        "energy_system",
+        "other"
+      ]
+    },
+    "license": {
+      "type": "object",
+      "properties": {
+        "spdx": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "stated",
+            "redistributor_only",
+            "missing"
+          ]
+        },
+        "attribution": {
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "spdx",
+        "status",
+        "attribution"
+      ],
+      "additionalProperties": false
+    },
+    "provenance": {
+      "type": "object",
+      "properties": {
+        "tier": {
+          "type": "string",
+          "enum": [
+            "verified_literature",
+            "open_directory",
+            "digitized_curve",
+            "computational_bulk",
+            "synthetic_smoke_test"
+          ]
+        },
+        "source_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "record_locator": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_version": {
+          "type": "string"
+        },
+        "retrieved_on": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+        },
+        "notes": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "quality_flags": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$"
+          }
+        }
+      },
+      "required": [
+        "tier",
+        "source_id",
+        "source_title",
+        "record_locator",
+        "retrieved_on"
+      ],
+      "additionalProperties": false
+    },
+    "hygrothermal_voc": {
+      "type": "object",
+      "properties": {
+        "thermal_conductivity_w_mk": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "density_kg_m3": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "specific_heat_j_kgk": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "thermal_resistance_m2k_w": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "reference_thickness_m": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "vapour_resistance_factor": {
+          "type": "number",
+          "minimum": 1
+        },
+        "porosity_m3_m3": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "moisture_isotherm": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "form": {
+                  "type": "string",
+                  "const": "empd"
+                },
+                "a": {
+                  "type": "number"
+                },
+                "b": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "c": {
+                  "type": "number"
+                },
+                "d": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              },
+              "required": [
+                "form",
+                "a",
+                "b",
+                "c",
+                "d"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "form": {
+                  "type": "string",
+                  "const": "table"
+                },
+                "points": {
+                  "minItems": 2,
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      {
+                        "type": "number",
+                        "minimum": 0
+                      }
+                    ],
+                    "items": false,
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                }
+              },
+              "required": [
+                "form",
+                "points"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "voc_compound": {
+          "type": "string"
+        },
+        "voc_diffusivity_m2_s": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "voc_partition_coefficient": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "voc_initial_concentration_ug_m3": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "mechanical_acoustic_fire": {
+      "type": "object",
+      "properties": {
+        "strength_class": {
+          "type": "string"
+        },
+        "compressive_strength_min_mpa": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "compressive_strength_max_mpa": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "strength_basis": {
+          "type": "string",
+          "enum": [
+            "class_designation",
+            "nominal_range",
+            "test_result"
+          ]
+        },
+        "elastic_modulus_gpa": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "sound_absorption_coefficient": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "sound_reduction_index_db": {
+          "type": "number",
+          "minimum": 0
+        },
+        "fire_reaction_class": {
+          "type": "string"
+        },
+        "fire_resistance_minutes": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "lca_carbon": {
+      "type": "object",
+      "properties": {
+        "declared_unit": {
+          "type": "string",
+          "enum": [
+            "kg",
+            "m3",
+            "m2",
+            "m",
+            "MJ",
+            "piece"
+          ]
+        },
+        "data_kind": {
+          "type": "string",
+          "enum": [
+            "epd",
+            "generic_typical",
+            "generic_conservative",
+            "sector_average"
+          ]
+        },
+        "geography": {
+          "type": "string",
+          "minLength": 2
+        },
+        "reference_year": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "gwp_kgco2e": {
+          "type": "object",
+          "properties": {
+            "a1_a3": {
+              "type": "number"
+            },
+            "a4": {
+              "type": "number"
+            },
+            "a5": {
+              "type": "number"
+            },
+            "b": {
+              "type": "number"
+            },
+            "c": {
+              "type": "number"
+            },
+            "d": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "gwp_a1_a3_conservative_kgco2e": {
+          "type": "number"
+        },
+        "acidification_a1_a3": {
+          "type": "number"
+        },
+        "eutrophication_a1_a3": {
+          "type": "number"
+        },
+        "smog_a1_a3": {
+          "type": "number"
+        },
+        "other_indicator_method": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "declared_unit",
+        "data_kind",
+        "geography",
+        "gwp_kgco2e"
+      ],
+      "additionalProperties": false
+    },
+    "circularity_mfa": {
+      "type": "object",
+      "properties": {
+        "recycled_content_fraction": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "recovery_rate_fraction": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "reusable": {
+          "type": "boolean"
+        },
+        "service_life_years": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "basis": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "health_ieq": {
+      "type": "object",
+      "properties": {
+        "hazard_fractions": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "highest_hazard_band": {
+          "type": "string",
+          "enum": [
+            "orange",
+            "red",
+            "purple"
+          ]
+        },
+        "occupational_hazard_flag": {
+          "type": "boolean"
+        },
+        "voc_emission_label": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "economics_supply": {
+      "type": "object",
+      "properties": {
+        "price_amount": {
+          "type": "number",
+          "minimum": 0
+        },
+        "price_currency": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 3
+        },
+        "price_unit": {
+          "type": "string",
+          "enum": [
+            "kg",
+            "m3",
+            "m2",
+            "m",
+            "MJ",
+            "piece"
+          ]
+        },
+        "price_year": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "price_region": {
+          "type": "string"
+        },
+        "supply_risk_tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "climate_context": {
+      "type": "object",
+      "properties": {
+        "climate_zones": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "valid_temperature_c": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "valid_relative_humidity": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          ],
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema_version",
+    "id",
+    "name",
+    "category",
+    "license",
+    "provenance"
+  ],
+  "additionalProperties": false
+}

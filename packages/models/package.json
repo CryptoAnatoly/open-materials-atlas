@@ -1,0 +1,2 @@
+{ "name": "@oma/models", "version": "0.1.0", "private": true, "license": "Apache-2.0", "type": "module",
+  "sideEffects": false, "exports": { ".": "./src/index.ts" }, "dependencies": { "@oma/schemas": "1.0.0" } }

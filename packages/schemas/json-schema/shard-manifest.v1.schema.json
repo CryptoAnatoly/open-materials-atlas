@@ -1,0 +1,142 @@
+{
+  "$id": "urn:open-materials-atlas:shard-manifest:1.0.0",
+  "title": "shard-manifest",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "manifest_version": {
+      "type": "number",
+      "const": 1
+    },
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "dataset_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "title": {
+      "type": "string"
+    },
+    "tier": {
+      "type": "string",
+      "enum": [
+        "verified_literature",
+        "open_directory",
+        "digitized_curve",
+        "computational_bulk",
+        "synthetic_smoke_test"
+      ]
+    },
+    "license": {
+      "type": "object",
+      "properties": {
+        "spdx": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "stated",
+            "redistributor_only",
+            "missing"
+          ]
+        },
+        "attribution": {
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "spdx",
+        "status",
+        "attribution"
+      ],
+      "additionalProperties": false
+    },
+    "total_rows": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "total_bytes": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "shard_count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "partition_keys": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "compression": {
+      "type": "string",
+      "const": "zstd"
+    },
+    "parts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "shard_count": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "rows": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "path",
+          "shard_count",
+          "rows"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "facets_path": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "manifest_version",
+    "schema_version",
+    "dataset_id",
+    "title",
+    "tier",
+    "license",
+    "total_rows",
+    "total_bytes",
+    "shard_count",
+    "partition_keys",
+    "compression",
+    "parts",
+    "facets_path"
+  ],
+  "additionalProperties": false
+}

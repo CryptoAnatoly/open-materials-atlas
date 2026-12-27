@@ -1,0 +1,77 @@
+{
+  "$id": "urn:open-materials-atlas:literature-record:1.0.0",
+  "title": "literature-record",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "doi": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "title": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "publication_year": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "authors": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "venue": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "work_license": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "metadata_source": {
+      "type": "string",
+      "enum": [
+        "openalex",
+        "crossref"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "id",
+    "doi",
+    "title",
+    "publication_year",
+    "authors",
+    "venue",
+    "work_license",
+    "metadata_source"
+  ],
+  "additionalProperties": false
+}
