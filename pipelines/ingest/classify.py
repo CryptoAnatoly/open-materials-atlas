@@ -6,6 +6,7 @@ import unicodedata
 
 RULES: list[tuple[str, str]] = [
     ("energy_system", r"photovoltaic|electricity|diesel|petrol|heating|hvo|fame100|ed95|ethanol|biogas|fuel oil|gasol|pellets"),
+    ("coating_adhesive", r"adhesive"),
     ("masonry", r"concrete block|masonry unit|brick"),
     ("concrete", r"^concrete:|^concrete$|concretes|ready.?mix"),
     ("wood", r"wood shingle|shingles: wood|lumber|waferboard"),
