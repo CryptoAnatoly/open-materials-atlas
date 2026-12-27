@@ -32,6 +32,14 @@ describe("worker", () => {
     expect((await call("/shards/none/manifest.json", undefined, { ASSETS: assets })).status).toBe(404);
   });
   it("is read-only", async () => expect((await call("/api/materials", { method: "POST" })).status).toBe(405));
+  it("cuts byte ranges out of bundled shards, which assets do not do", async () => {
+    let asked = "";
+    const ASSETS = { fetch: async (r: Request) => { asked = r.url; return new Response("PAR1-rest", { headers: { "Content-Type": "application/octet-stream" } }); } };
+    const r = await call("/shards/demo/category=a/part-1.parquet", { headers: { Range: "bytes=0-3" } }, { ASSETS });
+    expect([r.status, r.headers.get("Content-Range"), await r.text()]).toEqual([206, "bytes 0-3/9", "PAR1"]);
+    expect(asked).toContain("category%3Da");
+    expect((await call("/shards/demo/category=a/part-1.parquet", { headers: { Range: "bytes=99-" } }, { ASSETS })).status).toBe(416);
+  });
   it("parses ranges", () => {
     expect(parseRange(null, 10)).toBeNull(); expect(parseRange("bytes=2-3", 10)).toEqual({ offset: 2, length: 2 });
     expect(parseRange("bytes=8-99", 10)).toEqual({ offset: 8, length: 2 });

@@ -68,13 +68,26 @@ async function shard(request: Request, env: Env, key: string): Promise<Response>
   return new Response(object.body, { status: range ? 206 : 200, headers });
 }
 
-/** Static assets answer unknown paths with index.html (SPA fallback); that must not pass for a shard. */
+/**
+ * Serves the small sets shipped as static assets. Assets ignore Range, so ranges are cut here.
+ * They also answer unknown paths with index.html (SPA fallback); that must not pass for a shard.
+ */
 async function bundled(request: Request, env: Env): Promise<Response> {
-  const res = await env.ASSETS.fetch(request);
+  const url = new URL(request.url), headers = new Headers(request.headers), wanted = headers.get("Range");
+  headers.delete("Range");
+  // The asset server redirects "=" to its encoded form; asking for that form directly avoids the redirect.
+  url.pathname = url.pathname.replaceAll("=", "%3D");
+  const res = await env.ASSETS.fetch(new Request(url, { method: request.method, headers }));
   if (res.ok && res.headers.get("Content-Type")?.includes("text/html")) return json({ error: "Shard not found" }, 404);
-  const out = new Response(res.body, res);
-  for (const [k, v] of Object.entries(SECURITY)) out.headers.set(k, v);
-  return out;
+  const out = new Headers(res.headers);
+  for (const [k, v] of Object.entries(SECURITY)) out.set(k, v);
+  if (!res.ok || !wanted || request.method === "HEAD") return new Response(res.body, { status: res.status, headers: out });
+  const body = await res.arrayBuffer(), range = parseRange(wanted, body.byteLength);
+  out.set("Accept-Ranges", "bytes");
+  out.delete("Content-Length");
+  if (range === null || range === "invalid") { out.set("Content-Range", `bytes */${body.byteLength}`); return new Response(null, { status: 416, headers: out }); }
+  out.set("Content-Range", `bytes ${range.offset}-${range.offset + range.length - 1}/${body.byteLength}`);
+  return new Response(body.slice(range.offset, range.offset + range.length), { status: 206, headers: out });
 }
 
 export default {

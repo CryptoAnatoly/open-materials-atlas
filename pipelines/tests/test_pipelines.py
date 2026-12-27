@@ -237,3 +237,18 @@ def test_idf_parser_and_name_rules(tmp_path):
     assert strength_from_name("Concrete C25/30").compressive_strength_min_mpa == 25
     assert strength_from_name("Mix (3,000 - 4,000 psi)").compressive_strength_max_mpa == pytest.approx(27.579)
     assert classify("Concrete Block: Perlite filled") == "masonry"
+
+
+def test_cli_imports_the_parquet_example_from_the_data_guide(tmp_path, monkeypatch, capsys):
+    import re
+    import sys
+
+    from pipelines.ingest.__main__ import main
+
+    guide = (Path(__file__).parents[2] / "docs/data-guide.md").read_text()
+    (tmp_path / "m.json").write_text(re.search(r"```json\n(.*?)```", guide, re.S)[1])
+    pq.write_table(pa.table({"uid": ["a", "b"], "material_name": ["x", "y"], "density": [1.0, 2.0]}), tmp_path / "t.parquet")
+    monkeypatch.setattr(sys, "argv", ["ingest", "--out", str(tmp_path), "parquet", "--source", str(tmp_path / "t.parquet"),
+                                      "--mapping", str(tmp_path / "m.json")])
+    main()
+    assert json.loads(capsys.readouterr().out)["rows"] == 2
