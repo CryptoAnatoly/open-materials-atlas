@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "open-materials-atlas-pipelines"
+version = "0.1.0"
+description = "Streaming ingestion and Parquet shard tooling for Open Materials Atlas"
+license = "Apache-2.0"
+requires-python = ">=3.11"
+dependencies = ["pydantic>=2.8", "pyarrow>=17", "numpy>=1.26"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6", "jsonschema>=4.20"]
+
+[tool.setuptools]
+packages = ["pipelines", "pipelines.ingest", "pipelines.ingest.connectors", "pipelines.shards", "pipelines.surrogate", "oma_schemas"]
+package-dir = { "oma_schemas" = "packages/schemas/python/oma_schemas" }
+
+[tool.pytest.ini_options]
+pythonpath = [".", "packages/schemas/python"]
+testpaths = ["pipelines/tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

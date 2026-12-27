@@ -1,0 +1,19 @@
+node_modules/
+dist/
+.wrangler/
+.dev.vars*
+.env*
+!.env.example
+*.tsbuildinfo
+coverage/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+*.egg-info/
+# Bulk corpora live in object storage, never in git
+/out/
+*.checkpoint.json
+.DS_Store
