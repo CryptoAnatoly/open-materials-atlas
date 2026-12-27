@@ -21,6 +21,7 @@ git 2.43.0 and wrangler 4.177.0.
 | Scale test | 3,000,000 synthetic rows | 18 shards, 49.9 MB, 6.3 s, 542 MB peak memory |
 | Live connectors | 200 rows each from OpenAlex (no key) and Crossref | both imported and verified |
 | Browser flows | Chromium: search, paging, filters, CSV, comparison, study export and reopen, warnings, trade-offs, bulk rows from local R2 | all 19 checks pass |
+| Live site, https://open-materials-atlas.sydneysampa68.workers.dev | smoke test three times, and the browser flows | 14 of 14 each time; all 19 pass. Requests failed now and then in the first minutes after publishing |
 | Browser layout | 16 pages in light, dark and 390 px wide | no console errors, no sideways scrolling |
 
 ## What the tests cover
@@ -34,7 +35,8 @@ git 2.43.0 and wrangler 4.177.0.
 
 ## Not verified
 
-- **No live deployment has been tested.** No Cloudflare token was provided, so nothing has been published.
+- **Static-assets deployment.** The live site was published with its files packed inside the Worker, because the
+  build environment could not use Cloudflare's asset upload. The configuration in `wrangler.jsonc` was tested locally only.
 - **Billions of rows** is a design target. The largest run was three million.
 - OpenAlex paging with an API key was tested with sample responses only.
 - The simulators were checked against analytical cases, not against laboratory data or a certified tool.
