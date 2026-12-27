@@ -12,7 +12,7 @@ import pytest
 from oma_schemas import License, MaterialRecord, ProvenanceTier
 from pydantic import ValidationError
 
-from pipelines.ingest.base import Batch, Connector, HttpClient, RateLimiter, run
+from pipelines.ingest.base import Batch, Connector, HttpClient, RateLimiter, SourceError, run
 from pipelines.ingest.classify import classify
 from pipelines.ingest.connectors.bhom import recycled_from_name, strength_from_name
 from pipelines.ingest.connectors.energyplus import iter_idf
@@ -194,7 +194,7 @@ def test_http_client_does_not_retry_client_errors():
         calls.append(1)
         raise urllib.error.HTTPError(request.full_url, 404, "no", {}, None)
 
-    with pytest.raises(urllib.error.HTTPError):
+    with pytest.raises(SourceError, match="e.org answered 404: no"):
         HttpClient(per_second=1e9, opener=opener, sleep=lambda s: None).get_json("https://e.org")
     assert len(calls) == 1
 
@@ -221,10 +221,23 @@ def test_openalex_cursor_paging_and_crossref_nulls():
             work, nxt = pages[params["cursor"]]
             return {"results": [work], "meta": {"next_cursor": nxt}}
 
-    batches: list[Batch] = list(OpenAlexConnector("q", client=Fake()).batches(None))
+    batches: list[Batch] = list(OpenAlexConnector("q", "key", client=Fake()).batches(None))
     assert [b.table["id"][0].as_py() for b in batches] == ["W1", "W2"]
     assert batches[0].table["doi"][0].as_py() == "10.1/a"
     assert parse_crossref({"DOI": "10.1/B"}).title is None
+
+
+def test_openalex_without_a_key_uses_page_numbers_and_admits_the_cap(capsys):
+    asked = []
+
+    class Fake:
+        def get_json(self, url, params):
+            asked.append(params)
+            return {"meta": {"count": 20_000}, "results": [{"id": f"https://openalex.org/W{params['page']}", "display_name": "t"}]}
+
+    assert len(list(OpenAlexConnector("q", per_page=5_000, client=Fake()).batches(None))) == 2
+    assert [p["page"] for p in asked] == [1, 2] and not any("cursor" in p for p in asked)
+    assert "Incomplete" in capsys.readouterr().err
 
 
 def test_idf_parser_and_name_rules(tmp_path):

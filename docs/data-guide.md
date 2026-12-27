@@ -41,7 +41,9 @@ python -m pipelines.shards.verify out/your-dataset
 python -m pipelines.ingest --out out --max-rows 200 openalex --query "hygrothermal building material" --dataset-id openalex-sample
 ```
 
-`crossref` works the same way. OpenAlex reads an optional `OPENALEX_API_KEY` from the environment. These rows describe
+`crossref` works the same way. Without a key OpenAlex
+returns at most the first 10,000 matches, and the importer says so when it hits that cap. Set the free
+`OPENALEX_API_KEY` in your environment to read them all. These rows describe
 papers. They are not measurements and never enter the material records.
 
 ## Write a connector

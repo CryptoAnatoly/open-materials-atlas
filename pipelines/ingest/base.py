@@ -62,6 +62,10 @@ def retry_after_seconds(value: str | None) -> float | None:
         return max(0.0, (when - datetime.now(UTC)).total_seconds())
 
 
+class SourceError(RuntimeError):
+    """A source refused a request. The message carries its own explanation."""
+
+
 class HttpClient:
     """Small JSON client: paced, retried with jittered backoff, honours Retry-After, caps response size."""
 
@@ -88,7 +92,10 @@ class HttpClient:
                 return json.loads(body)
             except urllib.error.HTTPError as err:
                 if err.code not in RETRYABLE or attempt == self.retries:
-                    raise
+                    # The service's own explanation, such as a missing key, is the useful part.
+                    detail = err.read(500).decode("utf-8", "replace") if err.fp else ""
+                    host = urllib.parse.urlsplit(url).hostname
+                    raise SourceError(f"{host} answered {err.code}: {detail or err.reason}") from err
                 hinted = retry_after_seconds(err.headers.get("Retry-After"))
                 wait = wait if hinted is None else hinted
             except (urllib.error.URLError, TimeoutError):

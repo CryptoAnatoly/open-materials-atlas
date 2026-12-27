@@ -1,6 +1,7 @@
 """Literature metadata from OpenAlex (CC0) and Crossref. Metadata only: no abstracts, no property values."""
 from __future__ import annotations
 
+import sys
 from collections.abc import Iterator
 from typing import Any
 
@@ -43,6 +44,9 @@ def parse_crossref(item: dict[str, Any]) -> LiteratureRecord:
         metadata_source="crossref")
 
 
+KEYLESS_RESULTS = 10_000
+
+
 class OpenAlexConnector(Connector):
     name = "openalex"
 
@@ -52,19 +56,26 @@ class OpenAlexConnector(Connector):
         self.client = client or HttpClient(per_second=5)
 
     def batches(self, cursor: Any) -> Iterator[Batch]:
-        page = cursor or "*"
+        """Pages by cursor with a key. Without one, OpenAlex allows page numbers over the first 10,000 results only."""
+        page = cursor or ("*" if self.api_key else 1)
         while page:
-            params = {"search": self.search, "per-page": self.per_page, "cursor": page,
+            numbered = isinstance(page, int)
+            params = {"search": self.search, "per-page": self.per_page, "page" if numbered else "cursor": page,
                       "select": "id,doi,display_name,publication_year,authorships,primary_location"}
             if self.api_key:
                 params["api_key"] = self.api_key
             data = self.client.get_json("https://api.openalex.org/works", params)
             if not data["results"]:
                 return
-            page = data["meta"].get("next_cursor")
+            if numbered:
+                seen, total = page * self.per_page, data["meta"]["count"]
+                page = page + 1 if seen < min(total, KEYLESS_RESULTS) else None
+                if page is None and total > KEYLESS_RESULTS:
+                    print(f"Incomplete: OpenAlex has {total} matches but allows {KEYLESS_RESULTS} without a key. "
+                          "Set OPENALEX_API_KEY to read them all.", file=sys.stderr)
+            else:
+                page = data["meta"].get("next_cursor")
             yield Batch(_table([parse_openalex(w) for w in data["results"]]), page)
-            if page is None:
-                return
 
 
 class CrossrefConnector(Connector):
